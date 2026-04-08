@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MySocial - Modern UI</title>
+  <style>
+    :root {
+      --primary-color: #1877f2;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      /* Hình nền động: Bạn có thể thay link ảnh/gif chất lượng cao ở đây */
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradientBg 15s ease infinite;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    /* Hiệu ứng nền động */
+    @keyframes gradientBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+      height: 60px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .main {
+      display: flex;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    /* SIDEBARS & CARDS */
+    .left, .right, .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(15px);
+      padding: 20px;
+      border-radius: 15px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .left, .right { width: 25%; height: fit-content; }
+    .center { width: 50%; }
+
+    /* INPUTS & BUTTONS */
+    input, select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      margin-bottom: 10px;
+      width: calc(100% - 22px);
+    }
+
+    button {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    button:hover {
+      background: #1565c0;
+      transform: translateY(-2px);
+    }
+
+    /* POPUP */
+    .popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+    }
+
+    .form {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      width: 350px;
+      text-align: center;
+    }
+
+    /* POST STYLING */
+    .post-item {
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2 style="color: #1877f2; margin: 0;">MySocial</h2>
+  <div>
+    <span id="userInfo" style="margin-right: 15px; font-weight: bold;"></span>
+    <button id="btnLogin" onclick="showLogin()">Login</button>
+    <button id="btnRegister" onclick="showRegister()">Register</button>
+    <button id="btnLogout" onclick="logout()" style="background: #ff4757;">Logout</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="left">
+    <h3>Menu</h3>
+    <p>🏠 Trang chủ</p>
+    <p>👤 Cá nhân</p>
+    <p>📷 Ảnh</p>
+    <hr>
+    <h4>Follow user</h4>
+    <input id="follow_id" placeholder="User ID">
+    <button onclick="followUser()" style="width: 100%;">Follow</button>
+    <hr>
+    <h4>Notifications</h4>
+    <button onclick="getNotifications()" style="width: 100%;">Load</button>
+    <div id="notifications"></div>
+  </div>
+
+  <div class="center">
+    <div class="card create-post">
+      <h4>Đăng bài mới</h4>
+      <input id="post_content" placeholder="Bạn đang nghĩ gì?">
+      <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+        <input type="file" id="file" style="width: auto;">
+        <button onclick="upload()" style="background: #2ed573;">Upload ảnh</button>
+        <select id="category" style="width: auto;">
+          <option value="1">Tin tức</option>
+          <option value="2">Giải trí</option>
+        </select>
+        <button onclick="createPost()" style="flex-grow: 1;">Đăng bài</button>
+      </div>
+    </div>
+    <div id="posts"></div>
+  </div>
+
+  <div class="right">
+    <h3>Bạn bè</h3>
+    <div id="friends"></div>
+    <hr>
+    <h4>Tin nhắn</h4>
+    <input id="toUser" placeholder="User ID">
+    <input id="message" placeholder="Nội dung...">
+    <button onclick="sendMessage()" style="width: 100%; margin-bottom: 5px;">Send</button>
+    <button onclick="getMessages()" style="width: 100%; background: #747d8c;">Load Messages</button>
+    <div id="messages" style="margin-top: 10px; max-height: 200px; overflow-y: auto;"></div>
+    <hr>
+    <h4>Tạo phòng chat</h4>
+    <input id="conversation_name" placeholder="Tên phòng">
+    <input id="user1" placeholder="User ID 1">
+    <input id="user2" placeholder="User ID 2">
+    <button onclick="createConversation()" style="width: 100%;">Tạo</button>
+  </div>
+</div>
+
+<div id="loginBox" class="popup">
+  <div class="form">
+    <h2>Chào mừng trở lại</h2>
+    <input id="l_email" placeholder="Email">
+    <input id="l_password" type="password" placeholder="Password">
+    <button onclick="login()" style="width: 100%; margin-top: 10px;">Đăng nhập</button>
+  </div>
+</div>
+
+<div id="registerBox" class="popup">
+  <div class="form">
+    <h2>Đăng ký tài khoản</h2>
+    <input id="r_username" placeholder="Username">
+    <input id="r_email" placeholder="Email">
+    <input id="r_password" type="password" placeholder="Password">
+    <button onclick="register()" style="width: 100%; margin-top: 10px;">Đăng ký</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  // Giữ nguyên toàn bộ logic Script của bạn ở đây
+  function showLogin() { document.getElementById("loginBox").style.display = "flex"; }
+  function showRegister() { document.getElementById("registerBox").style.display = "flex"; }
+  window.onclick = function(e) { if (e.target.className === "popup") { e.target.style.display = "none"; } }
+
+  async function getNotifications() {
+    const res = await fetch(`${API}/notifications`);
+    const data = await res.json();
+    document.getElementById("notifications").innerHTML = data.map(n => `<p style="font-size:0.9em; padding:5px; border-bottom:1px solid #eee;">🔔 ${n.content}</p>`).join("");
+  }
+  // ... các hàm khác giữ nguyên
+</script>
+</body>
+</html>
